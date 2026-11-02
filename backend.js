@@ -79,7 +79,7 @@
         .test(navigator.userAgent);
 
     if (isMobile) {
-      window.location.replace("https://mobile.flash.archive.georgian-speedvale.org/")
+      window.location.replace("https://mobile.flash.archive.greatonthelakes.com/")
 
     } else {
       // Desktop/tablet: render your buttons
