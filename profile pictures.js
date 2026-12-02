@@ -1,6 +1,6 @@
 // Array of profile picture file names
 const profilePictures = [
-    'GSV.png',
+    'GOTL.png',
     'WavingGirlLesbianCanadaFlag.png'
 ];
 
