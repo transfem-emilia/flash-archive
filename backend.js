@@ -87,6 +87,7 @@
         const b = document.createElement('button');
         b.textContent = name;
         b.onclick = () => loadSWF(`/swfs/${file}`);
+        b.style.setProperty('--button-index', btns.children.length);
         btns.appendChild(b);
       });
     }

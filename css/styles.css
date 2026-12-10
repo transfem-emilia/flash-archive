@@ -44,6 +44,25 @@ body {
     text-align: center;
     margin-bottom: 20px;
 }
+.buttons > button {
+    animation: button-enter 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation-delay: calc(var(--button-index, 0) * 45ms);
+}
+@keyframes button-enter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .buttons > button {
+        animation: none;
+    }
+}
 button {
     margin: 5px;
     padding: 10px 20px;
