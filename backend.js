@@ -10,6 +10,12 @@
   const RUFFLE_CDN = "https://unpkg.com/@ruffle-rs/ruffle";
   const LOCAL_RUFFLE = "/ruffle/ruffle.js";
 
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/service-worker.js').catch((err) => {
+      console.error('Service worker registration failed:', err);
+    });
+  }
+
   // 0️Inject Ruffle script tag (prefers local, falls back to CDN)
   function loadRuffleScript(src) {
     return new Promise((resolve, reject) => {
