@@ -22,30 +22,8 @@
     });
   }
 
-  // 1️Wait for DOM + Ruffle
-  document.addEventListener('DOMContentLoaded', async () => {
-  let usingCDN = false;
-  try {
-    await loadRuffleScript(LOCAL_RUFFLE);
-  } catch {
-    console.warn('Local Ruffle failed, falling back to CDN');
-    await loadRuffleScript(RUFFLE_CDN);
-    usingCDN = true;
-  }
-    // Global configuration
-  window.RufflePlayer = window.RufflePlayer || {};
-  window.RufflePlayer.config = {
-    publicPath: usingCDN ? 'https://unpkg.com/@ruffle-rs/ruffle/' : '/ruffle/',
-    polyfills: true,
-    allowScriptAccess: false,
-    autoplay: 'auto',
-    unmuteOverlay: 'visible',
-    scale: 'showAll',
-    allowFullscreen: true,
-    logLevel: 'info',
-    // ...other config options
-  };
-
+  // 1️Wait for DOM, then prepare the UI and Ruffle
+  document.addEventListener('DOMContentLoaded', () => {
     // Setup UI
     const games = [
         { name: "Candy Crush (The Original)", file: "candyc.swf" },
@@ -90,10 +68,42 @@
         b.style.setProperty('--button-index', btns.children.length);
         btns.appendChild(b);
       });
-      window.addEventListener('load', () => {
+      const revealButtons = () => {
         btns.classList.add('buttons-ready');
-      }, { once: true });
+      };
+      if (document.readyState === 'complete') {
+        revealButtons();
+      } else {
+        window.addEventListener('load', revealButtons, { once: true });
+      }
     }
+
+    const ruffleReady = (async () => {
+      let usingCDN = false;
+      try {
+        await loadRuffleScript(LOCAL_RUFFLE);
+      } catch {
+        console.warn('Local Ruffle failed, falling back to CDN');
+        await loadRuffleScript(RUFFLE_CDN);
+        usingCDN = true;
+      }
+
+      window.RufflePlayer = window.RufflePlayer || {};
+      window.RufflePlayer.config = {
+        publicPath: usingCDN ? 'https://unpkg.com/@ruffle-rs/ruffle/' : '/ruffle/',
+        polyfills: true,
+        allowScriptAccess: false,
+        autoplay: 'auto',
+        unmuteOverlay: 'visible',
+        scale: 'showAll',
+        allowFullscreen: true,
+        logLevel: 'info',
+      };
+      return true;
+    })().catch((err) => {
+      console.error('Unable to initialize Ruffle:', err);
+      return false;
+    });
 
     // Fullscreen
     document.getElementById("fs-btn").addEventListener("click", () => {
@@ -107,6 +117,11 @@
 
     // Function: load an SWF
     async function loadSWF(swf) {
+      if (!await ruffleReady) {
+        container.textContent = 'Ruffle could not be loaded. Please refresh and try again.';
+        return;
+      }
+
       container.innerHTML = '';
       const r = window.RufflePlayer.newest();
       player = r.createPlayer();
