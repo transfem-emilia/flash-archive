@@ -90,6 +90,9 @@
         b.style.setProperty('--button-index', btns.children.length);
         btns.appendChild(b);
       });
+      window.addEventListener('load', () => {
+        btns.classList.add('buttons-ready');
+      }, { once: true });
     }
 
     // Fullscreen
